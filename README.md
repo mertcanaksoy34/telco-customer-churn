@@ -1,5 +1,7 @@
 # Telco Churn Prediction
 
+[![Tests](https://github.com/mertcanaksoy34/telco-customer-churn/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mertcanaksoy34/telco-customer-churn/actions/workflows/tests.yml)
+
 ## Project Overview
 
 An end-to-end machine learning project for predicting customer churn in a telecommunications company. It covers exploratory analysis, reproducible training, holdout evaluation, model explanations, and a local prediction API.
@@ -108,7 +110,7 @@ py -3.13 -m venv .venv
 python -m pip install -r requirements-dev.txt
 ```
 
-On Linux, use `python3.13 -m venv .venv` and `source .venv/bin/activate`. For serving a compatible artifact, `requirements.txt` installs the runtime packages. Verification used Windows and a Linux x86-64 container.
+On Linux, use `python3.13 -m venv .venv` and `source .venv/bin/activate`. For serving the published CatBoost artifact, `requirements.txt` installs the runtime packages. LightGBM is installed by the development requirements for model comparison. A LightGBM artifact needs an environment with that package installed. Verification used Windows and a Linux x86-64 container.
 
 ## Training
 
@@ -187,7 +189,7 @@ python -m pip check
 python -m pytest -q
 ```
 
-The GitHub Actions workflow is configured for pushes and pull requests. The test commands passed on Windows and in a local Linux container with synthetic fixtures. A hosted run remains pending. [Local verification record](reports/verification.md).
+The GitHub Actions workflow runs on pushes and pull requests. On the published commit `a064594`, dependency installation and `pip check` passed, and all 62 tests passed on GitHub. The test suite uses synthetic fixtures. [Hosted test run](https://github.com/mertcanaksoy34/telco-customer-churn/actions/runs/52489646731), [local verification history](reports/verification.md).
 
 ## Limitations
 
@@ -195,6 +197,7 @@ The GitHub Actions workflow is configured for pushes and pull requests. The test
 - Model and threshold selection share development folds. Development scores can be optimistic, and holdout differences are estimates from one split.
 - The output is a model probability estimate without separate calibration. The threshold lacks campaign costs and outreach-capacity input.
 - SHAP describes model behavior under the sampled background. Independent masking can create unusual feature combinations and correlated features can share attribution. The data cannot establish which interventions would prevent churn.
+- LightGBM is used only for development model comparisons. Pillow is a transitive dependency. Neither advisory has a verified safe PyPI release. Load model artifacts only from trusted sources. [LightGBM advisory](https://github.com/advisories/GHSA-fhjh-xqqj-cjf5), [Pillow advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9).
 
 ## Future Improvements
 

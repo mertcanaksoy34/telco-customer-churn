@@ -1,10 +1,11 @@
 -r requirements.txt
 threadpoolctl==3.6.0
+lightgbm==4.6.0
 matplotlib==3.10.5
 optuna==4.5.0
 shap==0.48.0
-pytest==8.4.1
+pytest==9.0.3
 httpx==0.28.1
 ipykernel==6.30.1
-nbconvert==7.16.6
-jupyterlab==4.4.7
+nbconvert==7.17.2
+jupyterlab==4.5.11
