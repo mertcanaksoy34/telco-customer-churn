@@ -1,0 +1,4 @@
+contract,customer_count,actual_positive_count,predicted_positive_count,true_positives,precision,recall,false_positives,false_negatives
+Month-to-month,3095,1326,1861,1076,0.5781837721655024,0.8114630467571644,785,250
+One year,1178,130,19,5,0.2631578947368421,0.038461538461538464,14,125
+Two year,1361,39,0,0,,0.0,0,39

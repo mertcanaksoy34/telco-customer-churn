@@ -6,15 +6,16 @@ venv/
 env/
 
 .ipynb_checkpoints/
+.pytest_cache/
 
-data/*.csv
-data/*.xlsx
-data/*.parquet
-
-models/*.pkl
-models/*.joblib
+data/*
+!data/README.md
+models/
+*.joblib
+*.pkl
 
 .env
+.env.*
 
 .vscode/
 .idea/

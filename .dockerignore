@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!src/
+!src/__init__.py
+!src/schema.py
+!src/preprocessing.py
+!src/predict.py
+!api/
+!api/__init__.py
+!api/main.py
