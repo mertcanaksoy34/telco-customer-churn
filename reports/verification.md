@@ -1,14 +1,12 @@
-# Project Delivery and Verification
+# Project Verification
 
-**Status** `FINAL_CANDIDATE_READY_FOR_REVIEW`
-
-## Final Review Remediation
+## API and Regression Verification
 
 - Checked the service rules on all 7,043 rows before adding API validators. The 682 customers without phone service and 1,526 without internet service had the expected dependent values. The validation checks both directions of each relationship.
 - Shared the category definitions between CSV validation and the API. Retained missing-value handling, one-hot encoding behavior, and feature order.
 - Enforced the API ranges of 0–1,200 integer months and 0–1,000,000 for finite charges. Invalid numeric and service inputs return field-specific validation messages. HTTP 400 is possible when the JSON parser rejects a token before validation.
 - Replayed the five development folds with the recorded CatBoost configuration to recover OOF predictions. The original pooled OOF metrics, confusion matrix, and mean fold AP matched. The replay bypassed Optuna, final model fitting, and holdout scoring. It wrote the [development contract error table](development_contract_oof_errors.csv) at the existing global cutoff.
-- Added the model summary, architecture diagram, and inline evaluation plots to the README. The IBM-published CSV and the local file match record for record in the same order. [Dataset source and checksums](../data/README.md).
+- The README contains the model summary, architecture diagram, and inline evaluation plots. The IBM-published CSV and the local file match record for record in the same order. [Dataset source and checksums](../data/README.md).
 
 ### Final Regression Checks
 
@@ -17,23 +15,19 @@
 | Python dependencies and tests | `pip check` passed and 62 tests passed on Windows. The same 62 tests passed with dependency checks in a local Linux container using synthetic fixtures. Both runs emitted third-party deprecation warnings. |
 | Notebooks | All three ran from clean kernels in an isolated copy. The modeling notebook includes the development contract table. The existing SHAP importance values were reproduced. |
 | Real-data prediction behavior | The 7,043 API-validated customer rows, including 11 null total charges, had identical transformed features, predicted classes, and probabilities compared with the previous review package's code. |
-| Existing experiment results | The CatBoost artifact hash, configuration, and threshold matched the previous run. The saved model reproduced the published holdout metrics and confusion matrix. The 13 earlier experiment report files matched the previous review ZIP byte for byte. |
+| Existing experiment results | The CatBoost artifact hash, configuration, and threshold matched the recorded values. The saved model reproduced the published holdout metrics and confusion matrix. All 13 previous experiment reports were preserved byte for byte. |
 | Native and Docker API | Health, prediction, and Swagger returned HTTP 200. Contradictory phone and internet fields, NaN, an overflowing charge, and a 400-digit tenure returned HTTP 422. The Docker image built and the non-root container became healthy with the artifact mounted read-only. |
-| Hosted CI | The GitHub Actions workflow is configured. The current candidate was verified locally on Windows and Linux. A GitHub-hosted run remains pending. |
+| Hosted CI | The published security update passed GitHub Actions, including dependency checks and pytest. [Hosted test run](https://github.com/mertcanaksoy34/telco-customer-churn/actions/runs/52526283864). |
 
 Development OOF recall at the frozen cutoff was 81.15% for month-to-month, 3.85% for one-year, and 0% for two-year contracts. The two-year group had 39 actual positives and zero predicted positives, so its precision is undefined. The holdout had zero recall across the 45 fixed-term churners. These group results describe performance at the shared cutoff.
 
-## Original Project Work
+## Project Scope
 
 - Audited the original repository and CSV. The existing EDA notebook contained an unfinished analysis of churn relationships, a raw row preview, and observations based on the full dataset. The notebook keeps its numbered structure and existing analysis while moving feature-to-churn comparisons to the development partition. The new sections cover online security, household and streaming features, and numerical correlations.
 - Added a shared preprocessing pipeline, seven candidate classifiers, two seeded 12-trial Optuna studies, development-only threshold selection, final evaluation, and SHAP analysis.
 - Added the FastAPI service, dataset-independent tests, GitHub Actions workflow, Docker image definition, and English usage documentation.
 
-## Files
-
-- Updated `notebooks/01_eda.ipynb`, `README.md`, `data/README.md`, `requirements.txt`, and `.gitignore`.
-- Added `notebooks/02_modeling.ipynb`, `notebooks/03_model_explainability.ipynb`, `src/`, `api/`, `tests/`, `requirements-dev.txt`, `.github/workflows/tests.yml`, `Dockerfile`, `.dockerignore`, and the result tables and plots in `reports/`.
-- Generated the fitted `models/churn.joblib` locally. Git and the Docker build context exclude it and the raw CSV.
+The fitted `models/churn.joblib` and raw CSV are local inputs. Git and the Docker build context exclude both files.
 
 ## Results
 
@@ -43,7 +37,7 @@ Tuned CatBoost achieved 0.6655 mean development AP. Optuna selected 100 iteratio
 
 CatBoost found 272 of the 374 holdout churners and flagged 202 non-churners. At a 0.50 cutoff it found 182 churners and flagged 102 non-churners. The selected cutoff missed all 45 churners on fixed-term contracts in this holdout. [Model scores, confusion matrices, and classification reports](evaluation.json), [error analysis](holdout_errors.csv).
 
-## Original Project Checks
+## Initial Verification
 
 | Check | Result |
 | --- | --- |
@@ -53,8 +47,8 @@ CatBoost found 272 of the 374 holdout churners and flagged 202 non-churners. At 
 | Pytest | 30 passed on Windows and 30 passed in a Linux container without the raw dataset or trained artifact. Third-party deprecation warnings were reported. |
 | Model and API | The real artifact loaded on Windows and Linux. Health, prediction, and Swagger returned HTTP 200. An invalid request returned HTTP 422. The example prediction matched across both environments. |
 | Docker | The image built successfully. The non-root container passed its health check and served predictions with the trained artifact mounted read-only. |
-| GitHub Actions | Workflow syntax was checked and its installation and test commands passed on Linux. The hosted run awaits a push or pull request. |
-| Git and data | The working EDA outputs contain no customer IDs. The previous committed notebook contains a five-customer preview. Commit history and the Git index were preserved. |
+| GitHub Actions | Workflow syntax, dependency installation, and test commands passed in the initial local Linux verification. |
+| Git and data | The EDA notebook reports aggregate results without displaying customer identifiers. |
 
 The Optuna parameter round-trip test covers the XGBoost estimator-count naming issue discovered during verification. The corrected development selection run produced the published results.
 
